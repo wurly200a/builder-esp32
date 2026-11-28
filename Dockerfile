@@ -315,3 +315,25 @@ EOF
 RUN echo "PS1='(docker)esp-idf-${ESP_IDF_VERSION}:\w\$ '" >> /home/${USER_NAME}/.bashrc
 
 USER root
+
+
+#------------------------------------------------------------------------------
+# esp-idf-v5.5 + QEMU (ESP32) + ホスト単体テスト用ライブラリ
+#   - qemu-xtensa: idf_tools で導入(export.sh で PATH に載る)
+#   - libsdl2-2.0-0 / libslirp0: qemu-system-xtensa の実行時ライブラリ(無いと idf_tools の導入確認で失敗する)
+#   - libgtest-dev: ホストで GoogleTest を使う(find_package(GTest))
+# 増分は展開後で約 94MB(qemu 74MB, sdl2+slirp 12MB, gtest 8MB)
+FROM esp-idf-v5.5 AS esp-idf-v5.5-qemu
+
+ARG USER_NAME="ubuntu"
+
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
+    libsdl2-2.0-0 libslirp0 libgtest-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+USER ${USER_NAME}
+RUN python3 /opt/esp-idf/tools/idf_tools.py install qemu-xtensa \
+    && rm -rf ${IDF_TOOLS_PATH}/dist/qemu-*
+
+USER root
+RUN chmod -R a+rwX ${IDF_TOOLS_PATH}
