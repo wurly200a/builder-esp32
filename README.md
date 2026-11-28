@@ -11,6 +11,11 @@ The set of patch versions to build is defined in [`esp-idf-versions.json`](./esp
 entry in each family's array is the one aliased to `:latest`. Adding a new patch version there is enough for CI
 to build and publish it — already-published versions are never rebuilt.
 
+### Variants
+
+- `esp-idf-v5.5-qemu`: `esp-idf-v5.5` + QEMU for ESP32 (`qemu-system-xtensa`, with its runtime libs `libsdl2-2.0-0` / `libslirp0`)
+  and `libgtest-dev` for host unit tests. About +94MB uncompressed.
+
 ## Build
 
 ```
